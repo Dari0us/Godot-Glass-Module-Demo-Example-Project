@@ -1,0 +1,16 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://cghhgjj5dw4ju"]
+
+[resource]
+lifetime_randomness = 0.75
+particle_flag_align_y = true
+emission_shape = 3
+emission_box_extents = Vector3(0.5, 0.5, 0)
+angle_min = 1.07288e-05
+angle_max = 1.07288e-05
+direction = Vector3(0, 0, 1)
+spread = 5.625
+initial_velocity_min = 1.5
+initial_velocity_max = 6.0
+collision_mode = 1
+collision_friction = 0.15
+collision_bounce = 0.3

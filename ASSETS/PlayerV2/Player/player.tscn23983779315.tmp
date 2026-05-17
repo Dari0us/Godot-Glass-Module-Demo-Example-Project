@@ -1,0 +1,457 @@
+[gd_scene load_steps=40 format=3 uid="uid://bw8up8anbdupr"]
+
+[ext_resource type="Script" uid="uid://byn42fj08yc2o" path="res://SCENES/PlayerV2/Player/Scripts/player.gd" id="1_00cj8"]
+[ext_resource type="Script" uid="uid://hb6pdind7rxh" path="res://SCENES/PlayerV2/Player/Scripts/Camera.gd" id="2_hrlxn"]
+[ext_resource type="Script" uid="uid://d4n25ej8kya8a" path="res://SCENES/PlayerV2/Player/Scripts/FakeRealCamera.gd" id="3_w8gyy"]
+[ext_resource type="Texture2D" uid="uid://d4cl1muik3w73" path="res://SCENES/PlayerV2/Player/Resources/Camera/CamNoise.tres" id="5_8id2h"]
+[ext_resource type="PackedScene" uid="uid://b8um3r5iuimex" path="res://SCENES/Water/WaterRippleModule/water_ripple_module.tscn" id="5_e3b2p"]
+[ext_resource type="Script" uid="uid://6ma6gpd4r2ig" path="res://SCENES/MISC/TESTRAY/test_ray.gd" id="5_o0fbv"]
+[ext_resource type="AudioStream" uid="uid://r7bprfwweran" path="res://RESOURCES/SFX/FOOTSTEPS/GenericFootsteps.tres" id="6_1rvr1"]
+[ext_resource type="Script" uid="uid://by7yorgchsa4e" path="res://SCENES/MISC/VIEWMODEL/view_model_manager.gd" id="6_qchu1"]
+[ext_resource type="Script" uid="uid://byg76lr5skbim" path="res://SCENES/MISC/VIEWMODEL/view_model_sway.gd" id="7_huvkw"]
+[ext_resource type="Shader" uid="uid://dhioaat7y7ge5" path="res://SCRIPTS/SHADERS/SRHDSSAO.gdshader" id="7_vm7w3"]
+[ext_resource type="Shader" uid="uid://6rm34blfn8rt" path="res://SCRIPTS/SHADERS/ERODEN.gdshader" id="8_bopo2"]
+[ext_resource type="AudioStream" uid="uid://b2r4lky7o4hjr" path="res://RESOURCES/SFX/ENVIRONMENT AMBIENCE/RAIN2.ogg" id="9_a37a2"]
+[ext_resource type="Shader" uid="uid://c73ccofla5x0c" path="res://SCENES/PlayerV2/Player/Resources/shaders/mediandenoiser.gdshader" id="10_qnfvu"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_a0a2j"]
+friction = 0.37
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u775s"]
+shading_mode = 0
+albedo_color = Color(0, 0.984314, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ul63"]
+size = Vector3(0.125, 0.125, 0.125)
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_jvso5"]
+auto_exposure_scale = 1.0
+auto_exposure_speed = 1.0
+dof_blur_far_distance = 0.5
+dof_blur_far_transition = 0.33
+dof_blur_near_distance = 0.5
+dof_blur_near_transition = 0.33
+dof_blur_amount = 0.03
+auto_exposure_min_sensitivity = 600.0
+auto_exposure_max_sensitivity = 1200.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_huvkw"]
+shading_mode = 0
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_aqq8m"]
+radius = 0.034
+height = 0.063
+radial_segments = 12
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7aoic"]
+render_priority = 0
+shader = ExtResource("7_vm7w3")
+shader_parameter/radius = 0.125
+shader_parameter/samples = 56
+shader_parameter/intensity = 1.5
+shader_parameter/sample_depth_threshold = 0.0375
+shader_parameter/proximity_fade_distance = 0.01
+
+[sub_resource type="SphereMesh" id="SphereMesh_y5mfo"]
+flip_faces = true
+radius = 0.25
+height = 0.5
+radial_segments = 8
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iia3w"]
+render_priority = 0
+shader = ExtResource("8_bopo2")
+shader_parameter/debug = false
+shader_parameter/pre_radius = 0.0
+shader_parameter/dilate = true
+shader_parameter/blend_factor = 1.0
+shader_parameter/num_samples = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_hga4p"]
+size = Vector3(6, 0.32, 6)
+
+[sub_resource type="Shader" id="Shader_72c4v"]
+code = "shader_type spatial;
+render_mode unshaded;
+
+// Function to generate pseudo-random noise based on coordinates
+float random(vec2 coord) {
+    return fract(sin(dot(coord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Function to apply a scalable blur
+float blur(vec2 frag_coord, vec2 viewport_size, int blur_radius) {
+    float total = 0.0;
+    int samples = 0;
+
+    // Loop over a square kernel with size based on blur_radius
+    for (int dx = -blur_radius; dx <= blur_radius; dx++) {
+        for (int dy = -blur_radius; dy <= blur_radius; dy++) {
+            vec2 neighbor_coord = frag_coord + vec2(float(dx), float(dy)) / viewport_size;
+            total += random(neighbor_coord);
+            samples++;
+        }
+    }
+
+    // Return the average (blurred) value
+    return total / float(samples);
+}
+
+void fragment() {
+    // Normalize fragment coordinates
+    vec2 frag_coord = FRAGCOORD.xy;
+    vec2 viewport_size = VIEWPORT_SIZE.xy;
+
+    // Uniform to control blur radius
+    int blur_radius = int(2); // Set this to your desired radius (e.g., 5, 10, etc.)
+
+    // Generate initial noise
+    float raw_noise = random(frag_coord / viewport_size);
+
+    // Apply blur to the generated noise
+    float blurred_noise = blur(frag_coord, viewport_size, blur_radius);
+
+    // Output the blurred noise as grayscale color
+    ALBEDO = vec3(blurred_noise);
+}
+
+
+
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vb5ha"]
+render_priority = 0
+shader = SubResource("Shader_72c4v")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_axusa"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_b0rmg"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8fo3v"]
+radius = 0.225
+height = 1.9
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l16w8"]
+radius = 0.25
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_44wij"]
+points = PackedVector3Array(-0.246202, -0.0573043, 0, -0.227501, -0.0573043, 0.0941814, -0.246202, 0.0572396, 0, -0.227501, -0.0573043, -0.0942296, -0.216511, -0.165, 0, -0.174096, -0.0573043, 0.174048, -0.227501, 0.0572396, 0.0941814, -0.200027, -0.165, 0.0828064, -0.153129, -0.165, 0.153081, -0.227501, 0.0572396, -0.0942296, -0.216511, 0.165, 0, -0.174096, -0.0573043, -0.174096, -0.153129, -0.165, -0.153129, -0.200027, -0.165, -0.0828546, -0.160745, -0.252798, 0, -0.0942296, -0.0573043, 0.227452, -0.174096, 0.0572396, 0.174048, -0.153129, 0.165, 0.153081, -0.200027, 0.165, 0.0828064, -0.148502, -0.252798, 0.0614541, -0.0828546, -0.165, 0.199979, -0.113654, -0.252798, 0.113606, -0.0615023, -0.252798, 0.148454, -0.200027, 0.165, -0.0828546, -0.153129, 0.165, -0.153129, -0.174096, 0.0572396, -0.174096, -0.160745, 0.252733, 0, -0.0942296, -0.0573043, -0.227501, -0.0828546, -0.165, -0.200027, -0.0615023, -0.252798, -0.148502, -0.113654, -0.252798, -0.113654, -0.148502, -0.252798, -0.0615023, -0.0789986, -0.310102, -0.0327273, -0.0855055, -0.310102, 0, -0.0789986, -0.310102, 0.0326791, 0, -0.0573043, 0.246202, -0.0942296, 0.0572396, 0.227452, -0.0828546, 0.165, 0.199979, -0.0615023, 0.252733, 0.148454, -0.113654, 0.252733, 0.113606, -0.148502, 0.252733, 0.0614541, -0.0604901, -0.310102, 0.0604419, 0, -0.165, 0.216463, 0, -0.252798, 0.160696, -0.0327273, -0.310102, 0.0789504, -0.148502, 0.252733, -0.0615023, -0.0942296, 0.0572396, -0.227501, -0.113654, 0.252733, -0.113654, -0.0615023, 0.252733, -0.148502, -0.0828546, 0.165, -0.200027, -0.0789986, 0.310037, 0.0326791, -0.0855055, 0.310037, 0, -0.0789986, 0.310037, -0.0327273, 0, -0.0573043, -0.246202, 0, -0.165, -0.216511, 0, -0.252798, -0.160745, -0.0327273, -0.310102, -0.0789986, -0.0604901, -0.310102, -0.0604901, 0, -0.33, 0, 0.0941814, -0.0573043, 0.227452, 0, 0.0572396, 0.246202, 0.0828064, -0.165, 0.199979, 0, 0.165, 0.216463, 0, 0.252733, 0.160696, -0.0327273, 0.310037, 0.0789504, -0.0604901, 0.310037, 0.0604419, 0.0614541, -0.252798, 0.148454, 0, -0.310102, 0.0854573, 0.0326791, -0.310102, 0.0789504, -0.0604901, 0.310037, -0.0604901, 0, 0.165, -0.216511, 0, 0.0572396, -0.246202, -0.0327273, 0.310037, -0.0789986, 0, 0.252733, -0.160745, 0, 0.33, 0, 0.0941814, -0.0573043, -0.227501, 0.0828064, -0.165, -0.200027, 0.0326791, -0.310102, -0.0789986, 0, -0.310102, -0.0855055, 0.0614541, -0.252798, -0.148502, 0.0604419, -0.310102, -0.0604901, 0.0789504, -0.310102, -0.0327273, 0.0854573, -0.310102, 0, 0.0789504, -0.310102, 0.0326791, 0.0604419, -0.310102, 0.0604419, 0.174048, -0.0573043, 0.174048, 0.0941814, 0.0572396, 0.227452, 0.153081, -0.165, 0.153081, 0.0828064, 0.165, 0.199979, 0.0614541, 0.252733, 0.148454, 0.0326791, 0.310037, 0.0789504, 0, 0.310037, 0.0854573, 0.113606, -0.252798, 0.113606, 0.0828064, 0.165, -0.200027, 0.0941814, 0.0572396, -0.227501, 0, 0.310037, -0.0855055, 0.0326791, 0.310037, -0.0789986, 0.0614541, 0.252733, -0.148502, 0.0789504, 0.310037, 0.0326791, 0.0854573, 0.310037, 0, 0.0789504, 0.310037, -0.0327273, 0.0604419, 0.310037, -0.0604901, 0.0604419, 0.310037, 0.0604419, 0.174048, -0.0573043, -0.174096, 0.153081, -0.165, -0.153129, 0.113606, -0.252798, -0.113654, 0.148454, -0.252798, -0.0615023, 0.160696, -0.252798, 0, 0.148454, -0.252798, 0.0614541, 0.227452, -0.0573043, 0.0941814, 0.174048, 0.0572396, 0.174048, 0.153081, 0.165, 0.153081, 0.199979, -0.165, 0.0828064, 0.113606, 0.252733, 0.113606, 0.153081, 0.165, -0.153129, 0.174048, 0.0572396, -0.174096, 0.113606, 0.252733, -0.113654, 0.148454, 0.252733, 0.0614541, 0.160696, 0.252733, 0, 0.148454, 0.252733, -0.0615023, 0.227452, -0.0573043, -0.0942296, 0.199979, -0.165, -0.0828546, 0.216463, -0.165, 0, 0.246202, -0.0573043, 0, 0.227452, 0.0572396, 0.0941814, 0.199979, 0.165, 0.0828064, 0.199979, 0.165, -0.0828546, 0.227452, 0.0572396, -0.0942296, 0.216463, 0.165, 0, 0.246202, 0.0572396, 0)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_uaikc"]
+radius = 0.225
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ysfvj"]
+radius = 0.0005
+height = 0.001
+
+[sub_resource type="SphereMesh" id="SphereMesh_jf7ks"]
+radius = 0.25
+height = 0.66
+radial_segments = 16
+rings = 8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vnmwc"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gs3nt"]
+shader = ExtResource("10_qnfvu")
+shader_parameter/pixel_size = 0.003
+shader_parameter/sigma_s = 2.5
+shader_parameter/sigma_r = 5.0
+
+[sub_resource type="Gradient" id="Gradient_31rxm"]
+offsets = PackedFloat32Array(0.22807)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ax0lf"]
+gradient = SubResource("Gradient_31rxm")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t7hi1"]
+albedo_color = Color(0.5092, 0.61372, 0.67, 0)
+metallic = 0.75
+metallic_specular = 1.0
+roughness = 0.25
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 0.05
+clearcoat_roughness = 0.0
+backlight = Color(1, 1, 1, 1)
+backlight_texture = SubResource("GradientTexture1D_ax0lf")
+refraction_enabled = true
+refraction_scale = 0.25
+proximity_fade_distance = 0.01
+distance_fade_mode = 1
+distance_fade_min_distance = 1.0
+distance_fade_max_distance = 2.0
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_wbjvk"]
+material = SubResource("StandardMaterial3D_t7hi1")
+radius = 0.008
+height = 0.375
+radial_segments = 4
+rings = 0
+
+[node name="Player" type="RigidBody3D"]
+editor_description = "The gravity scale is 1.5, because it feels more realistic and responsive.
+"
+collision_layer = 16
+collision_mask = 3087
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+mass = 25.0
+physics_material_override = SubResource("PhysicsMaterial_a0a2j")
+gravity_scale = 1.571
+center_of_mass_mode = 1
+can_sleep = false
+continuous_cd = true
+script = ExtResource("1_00cj8")
+height = 1.8
+stepsize = 0.2
+width = 0.2
+max_stepping_angle = 6.125
+
+[node name="HeadHeight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66188, 0)
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadHeight"]
+visible = false
+material_override = SubResource("StandardMaterial3D_u775s")
+mesh = SubResource("BoxMesh_2ul63")
+skeleton = NodePath("../../LowerBody/StepRay")
+
+[node name="Camera" type="Camera3D" parent="HeadHeight"]
+attributes = SubResource("CameraAttributesPractical_jvso5")
+far = 3000.0
+script = ExtResource("2_hrlxn")
+
+[node name="Dofray" type="RayCast3D" parent="HeadHeight/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0574362, 0)
+visible = false
+target_position = Vector3(0, 0, -200)
+collision_mask = 15
+debug_shape_custom_color = Color(1, 0, 0, 1)
+debug_shape_thickness = 1
+
+[node name="FakeRealCamera" type="Camera3D" parent="HeadHeight/Camera"]
+editor_description = "AUTO EXPOSURE:
+MIN SENS: 600
+MAX SENS: 1200
+SCALE: 1.0
+SPEED: 1.0"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.133124, 0)
+size = 0.08
+near = 0.025
+far = 16384.0
+script = ExtResource("3_w8gyy")
+noise = ExtResource("5_8id2h")
+rc = Vector3(0.15, 0.125, 0.05)
+mainscale = 0.25
+
+[node name="offset" type="Node3D" parent="HeadHeight/Camera/FakeRealCamera"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, -1.95, 0.1)
+
+[node name="sway" type="Node3D" parent="HeadHeight/Camera/FakeRealCamera/offset"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.88, 0)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="HeadHeight/Camera"]
+visible = false
+light_energy = 0.02
+light_volumetric_fog_energy = 0.0
+light_specular = 1.0
+omni_range = 32.0
+omni_attenuation = 1.5
+
+[node name="Rays" type="Node3D" parent="HeadHeight/Camera"]
+
+[node name="TestRay" type="RayCast3D" parent="HeadHeight/Camera/Rays"]
+enabled = false
+target_position = Vector3(0, 0, -4)
+collision_mask = 15
+script = ExtResource("5_o0fbv")
+
+[node name="ViewModel" type="Node3D" parent="HeadHeight/Camera"]
+script = ExtResource("6_qchu1")
+
+[node name="Sway" type="Node3D" parent="HeadHeight/Camera/ViewModel"]
+script = ExtResource("7_huvkw")
+
+[node name="Secondary_Pivot" type="Node3D" parent="HeadHeight/Camera/ViewModel/Sway"]
+
+[node name="Primary_Pivot" type="Node3D" parent="HeadHeight/Camera/ViewModel/Sway/Secondary_Pivot"]
+
+[node name="DEBUGMESH" type="MeshInstance3D" parent="HeadHeight/Camera/ViewModel/Sway"]
+visible = false
+material_override = SubResource("StandardMaterial3D_huvkw")
+mesh = SubResource("SphereMesh_aqq8m")
+skeleton = NodePath("../..")
+
+[node name="SPATIAL SHADERS" type="Node3D" parent="HeadHeight"]
+
+[node name="SRHDSSAO" type="MeshInstance3D" parent="HeadHeight/SPATIAL SHADERS"]
+visible = false
+material_override = SubResource("ShaderMaterial_7aoic")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_y5mfo")
+
+[node name="ERODEN" type="MeshInstance3D" parent="HeadHeight/SPATIAL SHADERS"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44213, 0, 0.855264)
+visible = false
+material_override = SubResource("ShaderMaterial_iia3w")
+mesh = SubResource("SphereMesh_y5mfo")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="HeadHeight/SPATIAL SHADERS"]
+transform = Transform3D(1, 0, 0, 0, 0.934875, -0.354976, 0, 0.354976, 0.934875, 0, -0.457965, -1.74742)
+visible = false
+mesh = SubResource("BoxMesh_hga4p")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="HeadHeight/SPATIAL SHADERS"]
+transform = Transform3D(0.152519, 0.866048, 0.476129, -0.12725, 0.494964, -0.859545, -0.980074, 0.0705098, 0.185697, 0, -0.982578, -1.74742)
+visible = false
+mesh = SubResource("BoxMesh_hga4p")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadHeight/SPATIAL SHADERS"]
+transform = Transform3D(1, 0, 0, 0, -0.584844, -0.811146, 0, 0.811146, -0.584844, 0, -0.457965, -1.74742)
+visible = false
+mesh = SubResource("BoxMesh_hga4p")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="HeadHeight/SPATIAL SHADERS"]
+visible = false
+material_override = SubResource("ShaderMaterial_vb5ha")
+mesh = SubResource("PlaneMesh_axusa")
+
+[node name="ReflectionProbe" type="ReflectionProbe" parent="HeadHeight/SPATIAL SHADERS"]
+size = Vector3(4096, 4096, 4096)
+box_projection = true
+enable_shadows = true
+ambient_mode = 2
+ambient_color = Color(1, 1, 1, 1)
+ambient_color_energy = 0.15
+
+[node name="UpperBody" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+visible = false
+shape = SubResource("CapsuleShape3D_b0rmg")
+
+[node name="CrouchRay" type="ShapeCast3D" parent="UpperBody"]
+shape = SubResource("CapsuleShape3D_8fo3v")
+target_position = Vector3(0, 0, 0)
+collision_mask = 7
+debug_shape_custom_color = Color(0, 0, 1, 1)
+
+[node name="LowerBody" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+visible = false
+shape = SubResource("CapsuleShape3D_l16w8")
+
+[node name="FootRay" type="RayCast3D" parent="LowerBody"]
+collision_mask = 15
+debug_shape_custom_color = Color(0, 1, 0, 0.0980392)
+
+[node name="StepRay" type="RayCast3D" parent="LowerBody"]
+top_level = true
+collision_mask = 5
+debug_shape_custom_color = Color(0, 0, 0.686275, 0.196078)
+debug_shape_thickness = 3
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LowerBody/StepRay"]
+top_level = true
+material_override = SubResource("StandardMaterial3D_u775s")
+mesh = SubResource("BoxMesh_2ul63")
+
+[node name="DetailCol" type="CollisionShape3D" parent="."]
+editor_description = "This is for extra colllision verts, to have more detailed collisions with low poly surfaces. fixes jitter."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+shape = SubResource("ConvexPolygonShape3D_44wij")
+disabled = true
+
+[node name="Footing" type="ShapeCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("SphereShape3D_uaikc")
+target_position = Vector3(0, 0, 0)
+collision_mask = 15
+debug_shape_custom_color = Color(1, 1, 0, 1)
+
+[node name="AirMove" type="ShapeCast3D" parent="."]
+visible = false
+shape = SubResource("CapsuleShape3D_ysfvj")
+target_position = Vector3(0, 0, 0)
+collision_mask = 15
+debug_shape_custom_color = Color(0.156863, 1, 0, 1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+visible = false
+mesh = SubResource("SphereMesh_jf7ks")
+
+[node name="WaterRippleModule" parent="." instance=ExtResource("5_e3b2p")]
+
+[node name="Footsteps" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 7.64274e-15, 1.74846e-07, 1.74846e-07, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+visible = false
+stream = ExtResource("6_1rvr1")
+unit_size = 0.3
+max_db = 0.0
+max_polyphony = 10
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 16500.0
+attenuation_filter_db = -32.0
+
+[node name="SHADERS" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="KuwaharaFilter" type="ColorRect" parent="SHADERS"]
+visible = false
+material = SubResource("ShaderMaterial_vnmwc")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ColorRect" type="ColorRect" parent="SHADERS"]
+visible = false
+material = SubResource("ShaderMaterial_gs3nt")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CPUParticles3D" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.46474, 0)
+visible = false
+amount = 4096
+lifetime = 0.17
+preprocess = 1.0
+mesh = SubResource("CapsuleMesh_wbjvk")
+emission_shape = 3
+emission_box_extents = Vector3(16, 2, 16)
+particle_flag_align_y = true
+direction = Vector3(0.25, -1, 0)
+spread = 3.0
+initial_velocity_min = 32.0
+initial_velocity_max = 44.0
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="CPUParticles3D"]
+stream = ExtResource("9_a37a2")
+volume_db = -8.0
+unit_size = 3.0
+max_db = -8.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 8850.0
+attenuation_filter_db = -8.0
+parameters/looping = true

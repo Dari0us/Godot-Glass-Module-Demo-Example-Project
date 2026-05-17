@@ -1,0 +1,195 @@
+[gd_scene load_steps=17 format=3 uid="uid://bw8up8anbdupr"]
+
+[ext_resource type="Script" uid="uid://byn42fj08yc2o" path="res://ASSETS/PlayerV2/Player/Scripts/player.gd" id="1_00cj8"]
+[ext_resource type="Script" uid="uid://hb6pdind7rxh" path="res://ASSETS/PlayerV2/Player/Scripts/Camera.gd" id="2_hrlxn"]
+[ext_resource type="Script" uid="uid://d4n25ej8kya8a" path="res://ASSETS/PlayerV2/Player/Scripts/FakeRealCamera.gd" id="3_w8gyy"]
+[ext_resource type="Texture2D" uid="uid://d4cl1muik3w73" path="res://ASSETS/PlayerV2/Player/Resources/Camera/CamNoise.tres" id="5_8id2h"]
+[ext_resource type="Script" uid="uid://dy1v2xvl2ujk7" path="res://ASSETS/PlayerV2/Player/CollisionBumpFix.gd" id="18_bkk21"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_a0a2j"]
+friction = 0.37
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_jvso5"]
+auto_exposure_scale = 1.0
+auto_exposure_speed = 1.0
+dof_blur_far_distance = 0.5
+dof_blur_far_transition = 0.33
+dof_blur_near_distance = 0.5
+dof_blur_near_transition = 0.33
+dof_blur_amount = 0.03
+auto_exposure_min_sensitivity = 600.0
+auto_exposure_max_sensitivity = 1200.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_huvkw"]
+shading_mode = 0
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_aqq8m"]
+radius = 0.034
+height = 0.063
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_b0rmg"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8fo3v"]
+radius = 0.225
+height = 1.9
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l16w8"]
+radius = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u775s"]
+shading_mode = 0
+albedo_color = Color(0, 0.984314, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ul63"]
+size = Vector3(0.125, 0.125, 0.125)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_uaikc"]
+radius = 0.225
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ysfvj"]
+radius = 0.0005
+height = 0.001
+
+[node name="Player" type="RigidBody3D"]
+editor_description = "The gravity scale is 1.5, because it feels more realistic and responsive.
+"
+collision_layer = 16
+collision_mask = 1051687
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+mass = 25.0
+physics_material_override = SubResource("PhysicsMaterial_a0a2j")
+center_of_mass_mode = 1
+can_sleep = false
+continuous_cd = true
+script = ExtResource("1_00cj8")
+height = 1.8
+stepsize = 0.2
+width = 0.2
+max_stepping_angle = 6.125
+
+[node name="HeadDelta" type="Node3D" parent="."]
+
+[node name="HeadHeight" type="Node3D" parent="HeadDelta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66188, 0)
+
+[node name="Camera" type="Camera3D" parent="HeadDelta/HeadHeight"]
+attributes = SubResource("CameraAttributesPractical_jvso5")
+far = 3000.0
+script = ExtResource("2_hrlxn")
+
+[node name="Dofray" type="RayCast3D" parent="HeadDelta/HeadHeight/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0574362, 0)
+visible = false
+target_position = Vector3(0, 0, -200)
+collision_mask = 15
+debug_shape_custom_color = Color(1, 0, 0, 1)
+debug_shape_thickness = 1
+
+[node name="FakeRealCamera" type="Camera3D" parent="HeadDelta/HeadHeight/Camera"]
+editor_description = "AUTO EXPOSURE:
+MIN SENS: 600
+MAX SENS: 1200
+SCALE: 1.0
+SPEED: 1.0"
+size = 0.08
+near = 0.08
+far = 12288.0
+script = ExtResource("3_w8gyy")
+noise = ExtResource("5_8id2h")
+rc = Vector3(0.15, 0.125, 0.05)
+mainscale = 0.25
+
+[node name="OmniLight3D" type="OmniLight3D" parent="HeadDelta/HeadHeight/Camera"]
+visible = false
+light_energy = 0.25
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+omni_range = 1.0
+omni_attenuation = 2.0
+
+[node name="Rays" type="Node3D" parent="HeadDelta/HeadHeight/Camera"]
+
+[node name="ViewModel" type="Node3D" parent="HeadDelta/HeadHeight/Camera"]
+
+[node name="Sway" type="Node3D" parent="HeadDelta/HeadHeight/Camera/ViewModel"]
+
+[node name="Secondary_Pivot" type="Node3D" parent="HeadDelta/HeadHeight/Camera/ViewModel/Sway"]
+
+[node name="Primary_Pivot" type="Node3D" parent="HeadDelta/HeadHeight/Camera/ViewModel/Sway/Secondary_Pivot"]
+
+[node name="DEBUGMESH" type="MeshInstance3D" parent="HeadDelta/HeadHeight/Camera/ViewModel/Sway"]
+visible = false
+material_override = SubResource("StandardMaterial3D_huvkw")
+mesh = SubResource("SphereMesh_aqq8m")
+skeleton = NodePath("../..")
+
+[node name="Label3D" type="Label3D" parent="HeadDelta/HeadHeight/Camera/ViewModel/Sway"]
+transform = Transform3D(0.05, 0, 0, 0, 0.1, 0, 0, 0, 1.481, 0, 0, 256)
+visible = false
+pixel_size = 0.0055
+no_depth_test = true
+fixed_size = true
+alpha_cut = 2
+texture_filter = 0
+outline_modulate = Color(0.339844, 0.339844, 0.339844, 1)
+text = "-                                             -"
+font_size = 30
+outline_size = 6
+
+[node name="UpperBody" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+visible = false
+shape = SubResource("CapsuleShape3D_b0rmg")
+
+[node name="CrouchRay" type="ShapeCast3D" parent="UpperBody"]
+shape = SubResource("CapsuleShape3D_8fo3v")
+target_position = Vector3(0, 0, 0)
+collision_mask = 1048615
+debug_shape_custom_color = Color(0, 0, 1, 1)
+
+[node name="LowerBody" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+visible = false
+shape = SubResource("CapsuleShape3D_l16w8")
+
+[node name="FootRay" type="RayCast3D" parent="LowerBody"]
+collision_mask = 1048615
+hit_from_inside = true
+debug_shape_custom_color = Color(0, 1, 0, 0.0980392)
+
+[node name="StepRay" type="RayCast3D" parent="LowerBody"]
+top_level = true
+collision_mask = 1048615
+hit_from_inside = true
+debug_shape_custom_color = Color(0, 0, 0.686275, 0.196078)
+debug_shape_thickness = 3
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LowerBody/StepRay"]
+top_level = true
+material_override = SubResource("StandardMaterial3D_u775s")
+mesh = SubResource("BoxMesh_2ul63")
+
+[node name="CollisionBumpFix" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+script = ExtResource("18_bkk21")
+
+[node name="Footing" type="ShapeCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("SphereShape3D_uaikc")
+target_position = Vector3(0, 0, 0)
+margin = 0.03
+collision_mask = 1048615
+debug_shape_custom_color = Color(1, 1, 0, 1)
+
+[node name="AirMove" type="ShapeCast3D" parent="."]
+visible = false
+shape = SubResource("CapsuleShape3D_ysfvj")
+target_position = Vector3(0, 0, 0)
+margin = 0.1
+collision_mask = 1048583
+debug_shape_custom_color = Color(0.156863, 1, 0, 1)

@@ -1,0 +1,68 @@
+[gd_scene load_steps=6 format=3 uid="uid://dhvoq7bsk8404"]
+
+[ext_resource type="Shader" uid="uid://dqscmp34t61po" path="res://addons/GlassModule/Resources/shard_shader.gdshader" id="1_0rpg1"]
+[ext_resource type="Material" uid="uid://chy21bikm6cwv" path="res://addons/GlassModule/Resources/GlassMat.tres" id="4_0fm0j"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pbsfs"]
+render_priority = 0
+shader = ExtResource("1_0rpg1")
+shader_parameter/cell_size = 0.675
+shader_parameter/crack_width = 0.001
+shader_parameter/base_tint = Color(0.475, 0.493, 0.5, 1)
+shader_parameter/transparency = 0.475
+shader_parameter/base_roughness = 0.0
+shader_parameter/tilt_strength = 0.35
+shader_parameter/edge_sheen_amount = 0.675
+shader_parameter/edge_roughness = 0.25
+shader_parameter/edge_specular_boost = 2.0
+shader_parameter/edge_metallic = 0.985
+shader_parameter/vertical_thickness_scale = 3.0
+shader_parameter/vertical_brightness = 1.75
+shader_parameter/horizontal_darkness = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_prdmm"]
+size = Vector2(0.675, 0.675)
+
+[sub_resource type="QuadMesh" id="QuadMesh_488xy"]
+
+[node name="Node3D" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042594, -0.0328588, 0)
+material_override = SubResource("ShaderMaterial_pbsfs")
+mesh = SubResource("QuadMesh_prdmm")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0549729, -0.198671, 0)
+material_override = SubResource("ShaderMaterial_pbsfs")
+mesh = SubResource("QuadMesh_prdmm")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.302183, -0.186199, 0)
+material_override = SubResource("ShaderMaterial_pbsfs")
+mesh = SubResource("QuadMesh_prdmm")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.090049, -0.350874, 0)
+material_override = SubResource("ShaderMaterial_pbsfs")
+mesh = SubResource("QuadMesh_prdmm")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.211466, -0.172492, 0)
+material_override = SubResource("ShaderMaterial_pbsfs")
+mesh = SubResource("QuadMesh_prdmm")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0410659, 0.191957, 0)
+material_override = SubResource("ShaderMaterial_pbsfs")
+mesh = SubResource("QuadMesh_prdmm")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0781398, 0.38767, 0)
+material_override = SubResource("ShaderMaterial_pbsfs")
+mesh = SubResource("QuadMesh_prdmm")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0138879, 0, 0)
+material_override = ExtResource("4_0fm0j")
+mesh = SubResource("QuadMesh_488xy")

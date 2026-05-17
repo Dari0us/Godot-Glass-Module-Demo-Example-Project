@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://bchu4a3eyfw05"]
+
+[ext_resource type="Script" uid="uid://dkf71c0hi4y8f" path="res://addons/GlassModule/Example/glass_impact_test_ray.gd" id="1_p2kji"]
+
+[node name="GlassImpactTestRay" type="RayCast3D"]
+target_position = Vector3(0, 0, -3.333)
+collision_mask = 2147483649
+script = ExtResource("1_p2kji")

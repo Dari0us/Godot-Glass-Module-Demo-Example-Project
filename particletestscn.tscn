@@ -1,0 +1,875 @@
+[gd_scene load_steps=8 format=3 uid="uid://bov2pte77xke6"]
+
+[ext_resource type="QuadMesh" uid="uid://c30r22bdrrqrv" path="res://addons/GlassModule/Resources/ShardParticlePass.tres" id="2_8ih4l"]
+[ext_resource type="Material" uid="uid://cghhgjj5dw4ju" path="res://addons/GlassModule/Resources/ShardParticleProcessMaterial.tres" id="2_li4fr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bfs31"]
+albedo_color = Color(0.0820313, 0.0820313, 0.0820313, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_li4fr"]
+material = SubResource("StandardMaterial3D_bfs31")
+size = Vector3(24, 1, 24)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_li4fr"]
+
+[sub_resource type="Shader" id="Shader_li4fr"]
+code = "// NOTE: Shader automatically converted from Godot Engine 4.4.stable's StandardMaterial3D.
+
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec4 albedo : source_color;
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform ivec2 albedo_texture_size;
+uniform float point_size : hint_range(0.1, 128.0, 0.1);
+
+uniform float roughness : hint_range(0.0, 1.0);
+uniform sampler2D texture_metallic : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec4 metallic_texture_channel;
+uniform sampler2D texture_roughness : hint_roughness_r, filter_linear_mipmap, repeat_enable;
+
+uniform float specular : hint_range(0.0, 1.0, 0.01);
+uniform float metallic : hint_range(0.0, 1.0, 0.01);
+
+uniform vec3 uv1_scale;
+uniform vec3 uv1_offset;
+uniform vec3 uv2_scale;
+uniform vec3 uv2_offset;
+
+void vertex() {
+	UV = UV * uv1_scale.xy + uv1_offset.xy;
+
+	// Billboard Mode: Enabled
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+			MAIN_CAM_INV_VIEW_MATRIX[0],
+			MAIN_CAM_INV_VIEW_MATRIX[1],
+			MAIN_CAM_INV_VIEW_MATRIX[2],
+			MODEL_MATRIX[3]);
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+
+void fragment() {
+	vec2 base_uv = UV;
+
+	vec4 albedo_tex = texture(texture_albedo, base_uv);
+	ALBEDO = albedo.rgb * albedo_tex.rgb;
+
+	float metallic_tex = dot(texture(texture_metallic, base_uv), metallic_texture_channel);
+	METALLIC = metallic_tex * metallic;
+	SPECULAR = specular;
+
+	vec4 roughness_texture_channel = vec4(1.0, 0.0, 0.0, 0.0);
+	float roughness_tex = dot(texture(texture_roughness, base_uv), roughness_texture_channel);
+	ROUGHNESS = roughness_tex * roughness;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8ih4l"]
+render_priority = 0
+shader = SubResource("Shader_li4fr")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/point_size = 1.0
+shader_parameter/roughness = 1.0
+shader_parameter/metallic_texture_channel = Vector4(1, 0, 0, 0)
+shader_parameter/specular = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+
+[node name="Node3D" type="Node3D"]
+
+[node name="Particles" type="Node3D" parent="."]
+
+[node name="BaseShards" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 0, 27.4714)
+cast_shadow = 0
+amount = 12
+speed_scale = 1.5
+explosiveness = 0.95
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards2" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards3" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards4" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards5" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards6" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards7" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards8" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards9" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards10" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards11" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards12" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards13" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards14" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards15" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards16" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards17" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards18" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards19" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards20" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards21" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards22" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards23" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards24" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards25" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 3.48392, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards26" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 3.48392, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards27" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 4.2949, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards28" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 4.2949, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards29" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 5.14707, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards30" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 5.14707, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards31" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07185, 5.95805, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards32" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.57, 5.95805, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards33" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 3.48392, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards34" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 3.48392, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards35" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 4.2949, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards36" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 4.2949, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards37" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 5.14707, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards38" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 5.14707, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards39" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60278, 5.95805, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards40" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.10093, 5.95805, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards41" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 3.48392, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards42" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 3.48392, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards43" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 4.2949, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards44" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 4.2949, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards45" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 5.14707, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards46" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 5.14707, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards47" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45482, 5.95805, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards48" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95297, 5.95805, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards49" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.98735, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards50" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4892, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards51" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.98735, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards52" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4892, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards53" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.98735, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards54" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4892, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards55" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.98735, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards56" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4892, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards57" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45643, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards58" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95828, 0, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards59" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45643, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards60" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95828, 0.810975, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards61" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45643, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards62" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95828, 1.66314, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards63" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45643, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="BaseShards64" type="GPUParticles3D" parent="Particles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95828, 2.47412, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 3.0
+speed_scale = 1.5
+explosiveness = 0.95
+fixed_fps = 15
+collision_base_size = 0.1
+process_material = ExtResource("2_li4fr")
+draw_pass_1 = ExtResource("2_8ih4l")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.37532, 0)
+mesh = SubResource("BoxMesh_li4fr")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.23807, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_li4fr")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.8693, 3.66508)
+mesh = SubResource("CapsuleMesh_li4fr")
+
+[node name="GPUParticlesCollisionHeightField3D" type="GPUParticlesCollisionHeightField3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.19919, 0.0660114)
+size = Vector3(40, 10.5, 40)
+resolution = 0
+update_mode = 1
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_8ih4l")
+
+[node name="GPUParticlesCollisionBox3D" type="GPUParticlesCollisionBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2433, 0, 0)

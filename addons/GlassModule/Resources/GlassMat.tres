@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=4 uid="uid://chy21bikm6cwv"]
+
+[ext_resource type="Shader" uid="uid://n54cyhy6i3pj" path="res://addons/GlassModule/Resources/glass_shaderV2.gdshader" id="1_xa32l"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_xa32l")
+shader_parameter/cell_size = 0.675
+shader_parameter/crack_width = 0.003
+shader_parameter/base_tint = Color(0.308008, 0.31968, 0.324219, 1)
+shader_parameter/transparency = 0.675
+shader_parameter/base_roughness = 0.0
+shader_parameter/impact_points = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/impact_count = 1
+shader_parameter/impact_radius = 0.45
+shader_parameter/shatter_tilt_multiplier = 0.25
+shader_parameter/point_pull_multiplier = 0.05
+shader_parameter/point_pull_power = 1.125
+shader_parameter/compression_strength = 1.375
+shader_parameter/compression_radius = 1.05
+shader_parameter/edge_sheen_amount = 0.675
+shader_parameter/edge_roughness = 0.25
+shader_parameter/edge_specular_boost = 2.0
+shader_parameter/edge_metallic = 0.985
+shader_parameter/vertical_thickness_scale = 3.0
+shader_parameter/vertical_brightness = 1.75
+shader_parameter/horizontal_darkness = 1.0

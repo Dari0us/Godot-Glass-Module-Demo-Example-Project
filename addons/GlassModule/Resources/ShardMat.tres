@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://bwigwxcsce18i"]
+
+[ext_resource type="Shader" uid="uid://dqscmp34t61po" path="res://addons/GlassModule/Resources/shard_shader.gdshader" id="1_5p4cv"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5p4cv")
+shader_parameter/cell_size = 0.425
+shader_parameter/crack_width = 0.001
+shader_parameter/base_tint = Color(0.475, 0.493, 0.5, 1)
+shader_parameter/transparency = 0.475
+shader_parameter/base_roughness = 0.0
+shader_parameter/tilt_strength = 0.35
+shader_parameter/edge_sheen_amount = 0.675
+shader_parameter/edge_roughness = 0.25
+shader_parameter/edge_specular_boost = 2.0
+shader_parameter/edge_metallic = 0.985
+shader_parameter/vertical_thickness_scale = 3.0
+shader_parameter/vertical_brightness = 1.75
+shader_parameter/horizontal_darkness = 1.0

@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=4 uid="uid://vu0co0cbcxca"]
+
+[ext_resource type="Material" uid="uid://chy21bikm6cwv" path="res://addons/GlassModule/Resources/GlassMat.tres" id="1_01i0t"]
+[ext_resource type="Shader" uid="uid://n54cyhy6i3pj" path="res://addons/GlassModule/Resources/glass_shaderV2.gdshader" id="1_1kk5e"]
+[ext_resource type="Script" uid="uid://ci80xwiqylxaf" path="res://addons/GlassModule/Scripts/glass_module.gd" id="2_q6m5f"]
+[ext_resource type="Material" uid="uid://cghhgjj5dw4ju" path="res://addons/GlassModule/Resources/ShardParticleProcessMaterial.tres" id="4_s26cr"]
+[ext_resource type="QuadMesh" uid="uid://c30r22bdrrqrv" path="res://addons/GlassModule/Resources/ShardParticlePass.tres" id="5_a5d4v"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s26cr"]
+render_priority = 0
+shader = ExtResource("1_1kk5e")
+shader_parameter/cell_size = 0.143438
+shader_parameter/crack_width = 0.002
+shader_parameter/base_tint = Color(0.308008, 0.31968, 0.324219, 1)
+shader_parameter/transparency = 0.675
+shader_parameter/base_roughness = 0.0
+shader_parameter/impact_points = PackedVector4Array()
+shader_parameter/impact_count = 0
+shader_parameter/impact_radius = 0.625
+shader_parameter/shatter_tilt_multiplier = 0.25
+shader_parameter/point_pull_multiplier = 0.05
+shader_parameter/point_pull_power = 1.125
+shader_parameter/compression_strength = 1.375
+shader_parameter/compression_radius = 1.05
+shader_parameter/edge_sheen_amount = 0.675
+shader_parameter/edge_roughness = 0.25
+shader_parameter/edge_specular_boost = 2.0
+shader_parameter/edge_metallic = 0.985
+shader_parameter/vertical_thickness_scale = 3.0
+shader_parameter/vertical_brightness = 1.75
+shader_parameter/horizontal_darkness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_01i0t"]
+cull_mode = 2
+
+[sub_resource type="QuadMesh" id="QuadMesh_q6m5f"]
+material = SubResource("StandardMaterial3D_01i0t")
+
+[node name="GlassModule" type="MeshInstance3D"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_s26cr")
+mesh = SubResource("QuadMesh_q6m5f")
+script = ExtResource("2_q6m5f")
+glass_size = Vector2(2, 2)
+cell_size = 0.425
+base_material = ExtResource("1_01i0t")
+debug_draw = false
+
+[node name="BaseShards" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 32
+explosiveness = 0.95
+collision_base_size = 0.1
+process_material = ExtResource("4_s26cr")
+draw_pass_1 = ExtResource("5_a5d4v")
